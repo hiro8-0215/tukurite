@@ -6,17 +6,17 @@ import {supabase,url,key} from './supabase';
 import {GuestRecipe} from './components/guest-recipe';
 import {RecoverForm} from './components/account-recovery';
 import './style.css';
-import './reliability.css';
 import './experience.css';
 import './community.css';
+import './reliability.css';
 const Studio=lazy(()=>import('./studio'));
 
 function App(){
   const [recover,setRecover]=useState(false),[authRequested,setAuthRequested]=useState(new URLSearchParams(location.search).has('auth')),[unavailable,setUnavailable]=useState(false);
   const recipeId=new URLSearchParams(location.search).get('recipe');
   async function probe(){try{const r=await fetch(url+'/functions/v1/public-recipe?health=1',{signal:AbortSignal.timeout(12000)});setUnavailable(!r.ok);return r.ok;}catch{setUnavailable(true);return false;}}
-  useEffect(()=>{void probe();},[]);
   const [session,setSession]=useState<Session|null|undefined>(undefined);
+  useEffect(()=>{if(session===null)void probe();},[session]);
   const [login,setLogin]=useState(''),[password,setPassword]=useState('');
   const [mode,setMode]=useState<'login'|'register'>('login');
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[visible,setVisible]=useState(false);

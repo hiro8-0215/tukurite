@@ -33,7 +33,9 @@ export function SolanaRewards({
   const allocations:any[]=rewards.allocations||[];
   const verifiedProofs:any[]=rewards.verifiedProofs||[];
   const transfers:any[]=data.transfers||[];
-  const anchoredVersions:any[]=(data.versions||[]).filter((v:any)=>v.chain_status==='confirmed'&&v.signature);
+  const ownAnchors=(data.versions||[]).filter((v:any)=>v.chain_status==='confirmed'&&v.signature).map((v:any)=>({id:v.id,title:JSON.parse(v.snapshot).title,authorName:data.profile?.name||'あなた',version:v.version,hash:v.hash,signature:v.signature}));
+  const publicAnchors=(rewards.verifiedAnchors||[]).map((a:any)=>({id:a.id,title:a.title,authorName:a.authorName||'作者',version:a.version,hash:a.hash,signature:a.signature}));
+  const anchoredVersions=Array.from(new Map([...publicAnchors,...ownAnchors].map((x:any)=>[x.signature,x])).values());
 
   const poolLamports=Math.max(10000,Math.min(10000000,Math.round((Number(poolSol)||0.001)*1e9)));
   const effectivePool=demoRound?poolLamports:Math.max(0,poolLamports-Number(rewards.reservedLamports||0));
@@ -129,7 +131,7 @@ export function SolanaRewards({
                 {!paid && !pending && row.wallet && <span className="badge">未配分</span>}
                 {!row.wallet && <span className="badge">ウォレット未連携</span>}
               </div>
-              <div className="allocation-bar" aria-hidden="true"><i style={{width:`${Math.min(100,Math.max(4,row.sharePercent||0))}%`}}/></div>
+              <div className="allocation-bar" aria-hidden="true"><span style={{width:`${Math.min(100,Math.max(4,row.sharePercent||0))}%`}}/></div>
               <p className="allocation-meta">
                 {row.saves!==undefined?`保存 ${row.saves} · 調理 ${row.cooks} = `:''}<b>{row.points} pt</b>
                 {' · '}
@@ -173,11 +175,12 @@ export function SolanaRewards({
         </div>
         <a className="secondary" href={explorer(g.signature)} target="_blank" rel="noopener noreferrer">Solana Explorerで照合 <ExternalLink size={14}/></a>
       </div>)}
-      {anchoredVersions.map((v:any)=><div className="transfer-row proof-row" key={v.id}>
+      {anchoredVersions.map((v:any)=><div className="transfer-row proof-row" key={v.signature}>
         <div>
           <div className="allocation-top">
             <span className="badge green"><ShieldCheck size={12}/> 原本ハッシュ記録</span>
-            <b>{JSON.parse(v.snapshot).title} · v{v.version}</b>
+            <b>{v.title} · v{v.version}</b>
+            <small className="muted">作者: {v.authorName}</small>
           </div>
           <p>SHA-256: <code>{v.hash.slice(0,18)}…</code></p>
         </div>

@@ -125,6 +125,7 @@ try{
   const r2=await core({op:'publish',title:'味噌汁テスト',description:'',ingredients:'味噌 大さじ1',steps:'溶かす',minutes:5,servings:2,category:'スープ',image:'none',consent:true});
 
   user='payer';
+  check((await state()).rewards.verifiedAnchors?.some(a=>a.recipe===r1.id&&a.signature===anchorSig),'cross-account verifiedAnchors exposes confirmed Devnet recipe anchor');
   await core({op:'save',recipe:r1.id});
   await core({op:'cook',recipe:r1.id,confirmCooked:true}); // author1 = 4pt (80%)
   await core({op:'save',recipe:r2.id}); // author2 = 1pt (20%)
